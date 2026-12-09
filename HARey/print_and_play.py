@@ -47,7 +47,7 @@ def print_card_set(self, *flags, id = 'Gem', save_folder=None, BEST_AR=True, ble
 
 
 # Function to arrange card images in a PDF ready to print    
-def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', group_by=4, CUTTING_HELPERS = True, bleed = 0.1, n_copies=1, ADD_BLEED = False):
+def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', mode='one_sided', grid=(2,2), bleed=0.1,  n_copies=1, orientation='P', CARDBACKS = True, CUTTING_HELPERS = True, ADD_BLEED = False):
     """
     Create a PDF with all the images in the folder, arranging them in a 2 sided print ready for cutting. The cards are grouped in groups of 1, 2 or 4.
     In the case of 2 or 4, fronts and backs are printed on opposite sides.
@@ -55,102 +55,140 @@ def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', g
     Arguments:
         - folder (str) : folder in whicard_h the pdf is saved. If None, the pdf is saved in the current directory  
         - filename (str) : name of the pdf file. If None, the pdf is saved as 'constellations_cards.pdf'
-        - group_by (int) : number of cards for eacard_h constellation, either 1,2 or 4.
+        - mode ('one_sided', 'two_sided', 'foldable') : print mode, either one sided, two sided, or reflected (two-sided by folding the page). 
+        - BACK_PRESENTS (bool) : True if cardbacks are present, False either.
         - CUTTING_HEPLERS (bool) : If True, adds cutting helpers to the pdf.
         - bleed (float) : size of the bleed around the card in incard_hes. The bleed is cut away from the card and is added only to ensure that cutting does not leave a white edge on the card.
 
     """ 
 
+    if not mode in ('one_sided', 'two_sided', 'foldable'):
+        raise(ValueError("Mode not recognized. The supported modes are one_sided, two_sided and foldable"))
+
+    if not orientation in ('P', 'L'):
+        raise(ValueError("Orienation must be either 'P' for portrais or 'L' for landscape"))
+    
+    if mode == 'foldable' and grid[1] != 2:
+        raise(ValueError("In foldable mode, the grid must be (..., 2)"))
+
+    # How many cards are to be grouped together
+    group_by = 1 if mode == 'one_sided' else 2 if not CARDBACKS else 4
+
     # Get all the images in the folder
     files = os.listdir(folder)
     cards = [file for file in files if file.endswith('.png')]
+
     # Sort the cards alphabetically. The cards are saved as {id}_back_1.png, {id}_back_2.png, {id}_bare_3.png, {id}_lines_4.png when they are created with print_card_set.
-    # In this way eacard_h group of 4 or 2 cards is made by subsequent cards when ordered 
+    # In this way each group of 4 or 2 cards is made by subsequent cards when ordered 
     cards.sort() 
     cards = cards*n_copies
 
     # Create the pdf file
-    pdf = FPDF(orientation="P", unit="in", format="A4")
+    pdf = FPDF(orientation=orientation, unit="in", format="A4")
 
     # Compute the cards width and height without and with the bleed
     card_w, card_h = self.width, self.height    
     card_wb, card_hb = card_w + 2*bleed, card_h + 2*bleed  
 
-    # If the cards are poker sized and the bleed is 0.1 in or less, print 3x3 cards on a page
-    # If instead they are tarot or jumbo, print 2x2 on a page
-    if card_w/card_h == 2.5/3.5 and bleed <= 0.1:
-        grid = 3
-        cards_per_page = 9
-    else:
-        grid = 2
-        cards_per_page = 4
-        
+    grid_1 = pdf.w//card_wb, pdf.h//card_hb
+    grid_2 = pdf.h//card_wb, pdf.w//card_hb
+
+    current_is_best = grid_1[0]*grid_1[1]>= grid_2[0]*grid_2[1]
+    best_grid = grid_1 if current_is_best else grid_2
+
+    print(f'The card size is {card_w} x {card_h} in, with also the bleed {card_wb} x {card_hb} \n'
+          f'The best arrangement is a {best_grid[0]} x {best_grid[1]} grid, with {'current' if current_is_best else 'inverted'} orientation.\n'
+          f'The remaining space is {pdf.w - grid[0]*card_wb:.2f} horizontally and {pdf.h - grid[1]*card_hb:.2f} vertically.')
+    
+
+    grid_w, grid_h = grid    
+    cards_per_page = grid_w*grid_h       
 
     # Compute the distance from the page margin
-    margin_w = (pdf.w - grid*card_wb)/2
-    margin_h = (pdf.h - grid*card_hb)/2
+    margin_w = (pdf.w - grid_w*card_wb)/2
+    margin_h = (pdf.h - grid_h*card_hb)/2
 
     n_cards = len(cards)
 
     # Get the number of pages required with the count function (n-1)//k + 1. 
     # If the cards are both fronts and backs, count how many pages are needed for the fronts alone and double it 
-    n_pages = (n_cards-1)//cards_per_page + 1 if group_by==1 else ((n_cards-1)//(2*cards_per_page) + 1)*2
+    n_pages = ((n_cards-1)//(2*cards_per_page) + 1)*2 if mode=='two_sided' else (n_cards-1)//cards_per_page + 1
 
     # Create all the pages and print the separating lines
-    for i in range(n_pages):
+    for _ in range(n_pages):
         pdf.add_page()
-        for i in range(1, grid):
-            pdf.line(0, margin_h + i*card_hb, pdf.w,  margin_h + i*card_hb)
+        for j in range(1, grid_h):
+            pdf.line(0, margin_h + j*card_hb, pdf.w,  margin_h + j*card_hb)
+        for i in range(1, grid_w):    
             pdf.line(margin_w + i*card_wb, 0, margin_w + i*card_wb, pdf.h)  
 
 
     # Plot the cards. The position of a card is determined from its index and if it's front or back
-    # The cards are ordered alphabetically as back_1, back_2, front_1, front_2
+    # The cards are ordered alphabetically as back_1, back_2, front_1, front_2, ecc...
 
     for n, card in enumerate(cards):        
-        half_gb = group_by//2           # Half the gruop size 
+        half_gb = group_by//2           # Half the group size 
         group_index = n//group_by       # Index of the group
         index_in_group = n%group_by     # Index of the card inside of the group
+        is_back = False
 
-        # Check if the card is a back (never if group_by is 1). The first group_by/2 cards are backs
-        is_back = index_in_group < half_gb if not group_by == 1 else False
+        if mode == 'one_sided':
+            x = n % grid_w
+            y = (n%cards_per_page) // grid_w
+            page = n//cards_per_page + 1
 
-        # Get the index of the card amongst its type, i.e just fronts or just backs
-        # Each group contains group_by/2 fronts and group_by/2 backs, and the index in the group is reset after half_gb when the type changes
-        n_type = n if group_by == 1 else half_gb*group_index + index_in_group%half_gb
+        elif mode == 'foldable':
+            is_back = index_in_group < half_gb
+            n_type = half_gb*group_index + index_in_group%half_gb
+            x = n_type % grid_w
+            y = is_back
+            page = (2*n_type)//cards_per_page + 1
 
-        # Get the x-index of the card as n_type%grid. If it's a back, the index is inverted to be behind its front
-        x = grid - n_type%grid - 1 if is_back else n_type%grid
-        # Get the y index of the card
-        y = (n_type%cards_per_page)//grid                
-
-        # Get the page index at which print the card. This is just (n - 1)//k + 1 (but n starts from 0 instead of 1).
-        # For fronts, plot on every two pages on the odd ones, and add 1 if is_back is true to plot backs on even pages
-        page = n//cards_per_page + 1 if group_by == 1 else 2*(n_type//cards_per_page) + 1 + is_back
+        else:
+            is_back = index_in_group < half_gb
+            n_type = half_gb*group_index + index_in_group%half_gb
+            x = grid_w - n_type%grid_w - 1 if is_back else n_type%grid_w
+            y = (n_type%cards_per_page)//grid_w
+            page = 2*(n_type//cards_per_page) + 1 + is_back                
         
-        # Print the cards with the bleeds touching
         pdf.page = page
+        # Print the cards touching at the bleeds
 
         if ADD_BLEED:
-            pdf.image(f'{folder}/{card}', margin_w + x*card_wb + bleed, margin_h + y*card_hb + bleed, card_w, card_h)
-        else:
-            pdf.image(f'{folder}/{card}', margin_w + x*card_wb, margin_h + y*card_hb, card_wb, card_hb)
+            image_x = margin_w + x*card_wb + bleed
+            image_y = margin_h + y*card_hb + bleed
+            image_w = card_w
+            image_h = card_h
+        else :
+            image_x = margin_w + x*card_wb
+            image_y = margin_h + y*card_hb
+            image_w = card_wb
+            image_h = card_hb
 
-    # Print the cutting helper lines, only on front pages
+        if mode=='foldable' and is_back:
+            with pdf.rotation(180, image_x + image_w/2, image_y + image_h/2):
+                pdf.image(f'{folder}/{card}', image_x , image_y, image_w, image_h)
+        else :
+            pdf.image(f'{folder}/{card}', image_x, image_y, image_w, image_h)
+        
+
+    # Print the cutting helper lines, only on front pages in two_sided mode
     if CUTTING_HELPERS:
-        for page in range(1, n_pages+1, 2):
+        helpers_every = 2 if mode == 'two_sided' else 1
+        for page in range(1, n_pages+1, helpers_every):
             pdf.page = page       
             pdf.set_draw_color(50)
 
-            for i in range(grid):
+            for j in range(grid_h):
                 # Left margin lines
-                pdf.line(0, margin_h + i*card_hb + bleed, 0.5*margin_w, margin_h + i*card_hb + bleed)
-                pdf.line(0, margin_h + i*card_hb + bleed + card_h, 0.5*margin_w, margin_h + i*card_hb + bleed + card_h)
+                pdf.line(0, margin_h + j*card_hb + bleed, 0.5*margin_w, margin_h + j*card_hb + bleed)
+                pdf.line(0, margin_h + j*card_hb + bleed + card_h, 0.5*margin_w, margin_h + j*card_hb + bleed + card_h)
 
                 # Right margin lines
-                pdf.line(pdf.w, margin_h + i*card_hb + bleed, pdf.w - 0.5*margin_w, margin_h + i*card_hb + bleed)
-                pdf.line(pdf.w, margin_h + i*card_hb + bleed + card_h, pdf.w - 0.5*margin_w, margin_h + i*card_hb + bleed + card_h)
+                pdf.line(pdf.w, margin_h + j*card_hb + bleed, pdf.w - 0.5*margin_w, margin_h + j*card_hb + bleed)
+                pdf.line(pdf.w, margin_h + j*card_hb + bleed + card_h, pdf.w - 0.5*margin_w, margin_h + j*card_hb + bleed + card_h)
 
+            for i in range(grid_w):
                 # Top margin lines
                 pdf.line(margin_w + i*card_wb + bleed, 0 , margin_w + i*card_wb + bleed, 0.5*margin_h)
                 pdf.line(margin_w + i*card_wb + bleed + card_w, 0 , margin_w + i*card_wb + bleed + card_w, 0.5*margin_h)
@@ -160,16 +198,18 @@ def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', g
                 pdf.line(margin_w + i*card_wb + bleed + card_w, pdf.h , margin_w + i*card_wb + bleed + card_w, pdf.h - 0.5*margin_h)
 
             # Internal helpers
-            for i in range(grid+1):
-                for j in range(grid):
+            for i in range(grid_w+1):
+                for j in range(grid_h):
                     pdf.line(margin_w + i*card_wb - 0.5*bleed, margin_h + j*card_hb + bleed, margin_w + i*card_wb + 0.5*bleed, margin_h + j*card_hb + bleed)
                     pdf.line(margin_w + i*card_wb - 0.5*bleed, margin_h + j*card_hb + bleed + card_h, margin_w + i*card_wb + 0.5*bleed, margin_h + j*card_hb + bleed + card_h)
 
-            for i in range(grid):
-                for j in range(grid+1):
+            for i in range(grid_w):
+                for j in range(grid_h+1):
                     pdf.line(margin_w + i*card_wb + bleed, margin_h + j*card_hb - 0.5*bleed, margin_w + i*card_wb + bleed, margin_h + j*card_hb + 0.5*bleed)
                     pdf.line(margin_w + i*card_wb + bleed + card_w, margin_h + j*card_hb - 0.5*bleed, margin_w + i*card_wb + bleed + card_w, margin_h + j*card_hb + 0.5*bleed)
                 
 
+    pdf.page = n_pages
     print(f'\n{n_cards} cards have been printed in the file {filename}\n')
     pdf.output(f'{folder}/{filename}')
+
