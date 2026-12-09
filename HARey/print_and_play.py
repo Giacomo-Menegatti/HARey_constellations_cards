@@ -38,9 +38,9 @@ def print_card_set(self, *flags, id = 'Gem', save_folder=None, BEST_AR=True, ble
     self.plot_cardback(id = id, *flags, main_color =self.COLORS['cardback_2'], accent_color = self.COLORS['accent_2'], save_name=f'{dir}/{id}_back_2.png')
 
     # Plot the constellations, one with CON_LINES and one without
-    flags = (*flags, '-con_lines')
+    flags = (*flags, '-con_lines', '-show')
     self.plot_card(id = id, *flags, BEST_AR=BEST_AR, save_name=f'{dir}/{id}_bare_3.png')
-    flags = (*flags, 'con_lines')
+    flags = (*flags, 'con_lines', '-show')
     self.plot_card(id = id, *flags, BEST_AR=BEST_AR, save_name=f'{dir}/{id}_lines_4.png')
 
     print(f"Created card set for {id}")
