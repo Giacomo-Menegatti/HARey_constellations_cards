@@ -129,7 +129,7 @@ def plot_mater(self, *flags, lat='45.0 N', long='0.0 E', timezone='UTC', FOV=210
 
     # Create the figure
     fig, ax = plt.subplots(figsize=(figsize, figsize), dpi=300)
-    fig.subplots_adjust()
+    fig.subplots_adjust(0,0,1,1)
 
     # Set the axis limits and add a 1% margin to avoid clipping the circle on the edges
     outer_radius = 1.01*ASTROLABE['petals']['length']*figsize if ASTROLABE['PETALS'] and ASTROLABE['petals']['fit_to_petals'] else 1.01*figsize
@@ -331,26 +331,21 @@ def create_planisphere(self, *flags, lat='45.0 N', long='0.0 E', timezone='UTC',
 
     if not TWO_SIDES:
         # Plot and save the mater       
-        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater_{lat}.png', mode=mode, face='front',\
+        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater.png', mode=mode, face='front',\
                         SOLID_FILL=SOLID_FILL)     
 
-        name = 'North' if pole == 'N' else 'South'
-        self.polar_map(*flags, pole=pole, FOV=FOV, figsize=figsize, save_name=f'{dir}/{name}_polar_map.png', mode=mode, star_size=star_size, font_sizes=font_sizes)
+        name = 'north' if pole == 'N' else 'south'
+        self.polar_map(*flags, pole=pole, FOV=FOV, figsize=figsize, save_name=f'{dir}/{name}_polar_map.svg', mode=mode, star_size=star_size, font_sizes=font_sizes)
 
     else: 
             # Plot and save the front mater
-        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater_front.svg', mode=mode, face='front', SOLID_FILL=SOLID_FILL)
+        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater_front.png', mode=mode, face='front', SOLID_FILL=SOLID_FILL)
         # Plot and save the back mater
-        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater_back.svg', mode=mode, face='back', SOLID_FILL=SOLID_FILL)
+        self.plot_mater(*flags, lat=lat, long=long, timezone=timezone, FOV=FOV, figsize=figsize, save_name=f'{dir}/mater_back.png', mode=mode, face='back', SOLID_FILL=SOLID_FILL)
 
         # Plot and save the polar maps
-        self.polar_map(pole='N', *flags, FOV=FOV, figsize=figsize, save_name=f'{dir}/north_polar_map.svg', mode=mode, ADD_CALENDAR=True,  \
-                        star_size=star_size, font_sizes=font_sizes)
+        self.polar_map(pole='N', *flags, FOV=FOV, figsize=figsize, save_name=f'{dir}/north_polar_map.svg', mode=mode, star_size=star_size, font_sizes=font_sizes)
         
-        self.polar_map(pole='S', *flags, FOV=FOV, figsize=figsize, save_name=f'{dir}/south_polar_map.svg', mode=mode, ADD_CALENDAR=True, \
-                        star_size=star_size, font_sizes=font_sizes)
+        self.polar_map(pole='S', *flags, FOV=FOV, figsize=figsize, save_name=f'{dir}/south_polar_map.svg', mode=mode, star_size=star_size, font_sizes=font_sizes)
 
-    planisphere_config = get_file(planisphere_file, default='planisphere_config.yaml')
-    with open(planisphere_config) as f:
-        self.planisphere_format = yaml.safe_load(f)
 

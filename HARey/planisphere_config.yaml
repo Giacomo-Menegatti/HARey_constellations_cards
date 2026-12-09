@@ -2,7 +2,7 @@
 # The order of the rings is: inner_pad, hour_ring, bleed_ring, day_ring, month_ring, outer_pad
 # To keep the rings but make the borders disappear, set the line widths to 0
 
-ring_size : 0.15        # Relative width of all the rings w.r.t the radius of the planisphere/polar_map
+ring_size : 0.10        # Relative width of all the rings w.r.t the radius of the planisphere/polar_map
 
 mark_center : True
 calendar_offset : 0.0
@@ -22,19 +22,20 @@ petals:
 
 
 ring_widths:            # Relative width of each ring. The sum of all these is normalized to 1
-  inner_pad : 0.4        # Pad between the planisphere cutout and the hour ring
-  hour_ring: 1.2        # Hour ring
-  bleed_ring: 0.3       # Bleed ring between the hour ring and the day ring. This is meant to be cut away when makinh the planisphere
+  inner_pad : 0.5        # Pad between the planisphere cutout and the hour ring
+  hour_ring: 1.25        # Hour ring
+  bleed_ring: 0.1       # Bleed ring between the hour ring and the day ring. This is meant to be cut away when makinh the planisphere
   day_ring: 1           # Day ring, containing the day of month indications
-  month_ring: 1         # Month ring, containing the month names
-  outer_pad : 1         # Pad between the month ring and the border of the planisphere
+  month_ring: 0.8         # Month ring, containing the month names
+  border_pad : 1         # Pad between the month ring and the border of the planisphere
+  outer_pad : 1         # Pad between the border of the polar map and the cutouts of the petals of the planisphere  
 
 line_widths :            # Relative line widths of each ring. Set them to 0 to make them disappear
   inner_pad : 1
   hour_ring: 0
   bleed_ring: 1
   day_ring: 0.0
-  month_ring: 1
+  month_ring: 0
   outer_pad : 1
 
 labels_pos:              # Relative position of the labels in the rings. 0.5 gives a label in the center of the ring 

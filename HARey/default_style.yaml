@@ -171,7 +171,7 @@ colors:
   horizon: '#ffffff'          # Horizon circle color
   grid: '#ffff00'             # Grid lines
   ecliptic: '#ff0000'         # Ecliptic line
-  zodiac: '#ffa500'           # Zodiac ribbon
+  zodiac: '#ff0000'           # Zodiac ribbon
   cardinals: '#8b0000'        # Cardinal markers and north indicator
   border: '#ffd700'           # Skyview border color
   mater: '#000000'            # Planisphere mater color
@@ -187,7 +187,7 @@ colors:
   con_parts: '#ee82ee'        # Constellation part labels
   asterism_labels: '#00ff00'  # Asterism labels
   ecliptic_label: '#ff0000'   # Ecliptic label
-  zodiac_label: '#fff000'     # Zodiac label
+  zodiac_label: '#ff0000'     # Zodiac label
 
 # =========================================
 # PLOT SETTINGS FLAGS
@@ -221,12 +221,15 @@ flags:
 # Note: these fonts have to be present in your system
 fonts:
   labels:                 # Font used for labels
+    file : None
     family: DejaVu Sans
     weight: normal
   cardback:               # Font used on the cardbacks
+    file : None
     family: DejaVu Sans
     weight: bold
   calendar:               # Font used on the calendar
+    file : None
     family: DejaVu Sans
     weight: bold
 

@@ -6,6 +6,7 @@ then this module fills in the stars, constellation lines, milky way profiles and
 
 
 from math import nan
+from token import STAR
 import numpy as np
 import pandas as pd
 from HARey.astro_functions import mag2size
@@ -310,6 +311,10 @@ def plot_map(self, ax, box, transform, marker_size, not_outside, labels = {}, co
 
             ax.scatter(stars_x[high]-offset_x, stars_y[high]-offset_y, marker = m, s = STARS['shadow']['size']*star_mags[high], c = COLORS['shadow'], \
                        lw = STARS['shadow']['line_w']*line_w, edgecolors = COLORS['shadow'], alpha = STARS['shadow']['alpha'], zorder = 2)
+            # As before, add a dot in the middle to cover the hole
+            ax.scatter(stars_x[high]-offset_x, stars_y[high]-offset_y, marker = '.', s = STARS['shadow']['size']*star_mags[high],\
+                        c = pad_color, lw = 0.0, alpha = STARS['shadow']['alpha'], zorder = 3)
+                        
 
             # Plot highlighted stars
             star_color = self.stars[high]['color'] if self.FLAGS['star_colors'] else COLORS['stars']
@@ -355,20 +360,20 @@ def plot_map(self, ax, box, transform, marker_size, not_outside, labels = {}, co
 
                 # Create the patch and add it to the figure                           
                 patch_path = np.vstack([np.column_stack((x_up, y_up)), np.column_stack((x_down, y_down))])
-                patch = Polygon(patch_path, fc = COLORS['ecliptic'], alpha = self.style['zodiac']['ribbon_alpha'], ec = 'none', clip_path = box, zorder = 2)
+                patch = Polygon(patch_path, fc = COLORS['zodiac'], alpha = self.style['zodiac']['ribbon_alpha'], ec = 'none', clip_path = box, zorder = 2)
                 ax.add_patch(patch)
         
 
         # Draw a line over the top of the ribbon
         mask = not_outside(x1, y1)
         x1[~mask], y1[~mask] = np.nan, np.nan
-        up, = ax.plot(x1, y1, c = COLORS['ecliptic'], lw = LWS['zodiac']['thin']*line_w)
+        up, = ax.plot(x1, y1, c = COLORS['zodiac'], lw = LWS['zodiac']['thin']*line_w)
         up.set_clip_path(box)
 
         # Draw a line over the bottom of the ribbon
         mask = not_outside(x2, y2)
         x2[~mask], y2[~mask] = np.nan, np.nan
-        down, = ax.plot(x2, y2, c = COLORS['ecliptic'], lw = LWS['zodiac']['thin']*line_w)
+        down, = ax.plot(x2, y2, c = COLORS['zodiac'], lw = LWS['zodiac']['thin']*line_w)
         down.set_clip_path(box)
 
         # Plot a thin line every thin_spacing degrees
@@ -403,13 +408,12 @@ def plot_map(self, ax, box, transform, marker_size, not_outside, labels = {}, co
 
     def compute_label_pos(id, indexes, font_size, color, ha, va):
         ''' A function to compute the label position, given the indexes of the stars in the constellation, and save the position in the labels dict '''
-
-        # Get the center of the group of stars
-        label_x = (np.max(stars_x[indexes]) + np.min(stars_x[indexes]))/2
-        label_y = (np.max(stars_y[indexes]) + np.min(stars_y[indexes]))/2
-
-        # If the label is inside the plot, add it to the dictionary
-        if not_outside(label_x, label_y):
+        group_x, group_y = stars_x[indexes], stars_y[indexes]
+        mask = not_outside(group_x, group_y)
+        if np.any(mask):
+            # Get the center of the group of stars
+            label_x = (np.max(group_x[mask]) + np.min(group_x[mask]))/2
+            label_y = (np.max(group_y[mask]) + np.min(group_y[mask]))/2
             labels[self.names[id]] = {'x': label_x, 'y': label_y, 'font_size': font_size, 'color': color, 'ha':ha, 'va':va}
             
 
@@ -449,4 +453,4 @@ def plot_map(self, ax, box, transform, marker_size, not_outside, labels = {}, co
             label_y = ecliptic_y[mask][closest_x]
 
             # Add the label to the dictionary
-            labels['Ecliptic'] = {'x': label_x, 'y': label_y, 'font_size': 's', 'color': COLORS['ecliptic_label'], 'ha':'center', 'va':'center'}
+            labels[self.names['ecl']] = {'x': label_x, 'y': label_y, 'font_size': 's', 'color': COLORS['ecliptic_label'], 'ha':'center', 'va':'center'}

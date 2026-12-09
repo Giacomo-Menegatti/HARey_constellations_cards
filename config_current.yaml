@@ -3,14 +3,14 @@ min_FOV: 20
 star_mag:
   limiting_mag: 5.5
   limit_size: 0.01
-  power_law: 1.0
+  power_law: 1.15
 line_alpha:
   constellations: 1.0
   bkg_constellations: 0.3
-  shadows: 0.3
+  shadows: 0.21
   ecliptic: 0.5
 line_widths:
-  scale_factor: 0.006
+  scale_factor: 0.01
   constellations: 1.0
   bkg_constellations: 1.0
   shadows: 2.51
@@ -47,90 +47,93 @@ stars:
     card_plot: 200.0
     asterism_plot: 100.0
     equatorial: 10.0
-    polar: 250.0
+    polar: 150.0
     sky_view: 100.0
   line_pad:
     proportional: 1.5
-    constant: 0.08
+    constant: 0.05
   pad:
-    size: 1.15
-    alpha: 0.8
+    size: 0.0
+    alpha: 0.7
     line_w: 0.5
   shadow:
-    offset_x: 0.001
-    offset_y: 0.001
-    size: 1.5
+    offset_x: 0.003
+    offset_y: 0.003
+    size: 0.0
     alpha: 1.0
     line_w: 0.1
-  alpha_bkg: 0.8
-  alpha_faint: 0.8
+  alpha_bkg: 1.0
+  alpha_faint: 0.5
   alpha_high: 1.0
 star_colormap: stellarium
 milky_way:
   mw_levels: 5
-  alpha_low: 0.15
-  alpha_high: 0.5
+  alpha_low: 0.1
+  alpha_high: 0.3
 zodiac:
   ribbon_width: 1.0
   ribbon_alpha: 0.2
   pad_size: 1.2
-  pad_alpha: 0.9
+  pad_alpha: 0.75
   text_size: 0.8
   thick_spacing: 30
   thin_spacing: 5
 colors:
   sky: '#ffffff'
-  stars: '#ffffff'
+  stars: '#000000'
   star_pad: '#000000'
-  milky_way: '#0040ff'
+  milky_way: '#000000'
   shadow: '#000000'
   con_lines: '#000000'
   con_lines_shadow: '#000000'
   asterisms: '#32cd32'
-  helpers: '#ff7f50'
+  helpers: '#ff4400'
   horizon: '#ffffff'
-  grid: '#ffff00'
-  ecliptic: '#8f0000'
-  zodiac: '#c70000'
+  grid: '#000000'
+  ecliptic: '#000000'
+  zodiac: '#000000'
   cardinals: '#8b0000'
   border: '#ffd700'
-  mater: '#add8e6'
+  mater: '#000000'
   cardback_1: '#004577'
   cardback_2: '#660000'
   accent_1: '#b8860b'
   accent_2: '#b8860b'
   calendar: '#000000'
   star_names: '#ffd700'
-  con_names: '#00ffff'
+  con_names: '#4f4f4f'
   con_parts: '#ee82ee'
   asterism_labels: '#00ff00'
   ecliptic_label: '#ff0000'
-  zodiac_label: '#8f0000'
+  zodiac_label: '#000000'
 flags:
   con_lines: true
-  con_names: false
-  con_parts: false
+  con_names: true
+  con_parts: true
   asterisms: false
   helpers: false
   star_names: false
   grid: false
-  ecliptic: false
+  ecliptic: true
   zodiac: true
   milky_way: true
   harey_stars: true
   show: true
   save: false
-  star_colors: true
+  star_colors: false
   show_guides: false
   radial_labels: true
 fonts:
   labels:
+    file: fonts/KsConstellationSymbolsFV.ttf
     family: DejaVu Sans
     weight: normal
   cardback:
+    file: None
     family: DejaVu Sans
     weight: bold
   calendar:
+    file: None
     family: DejaVu Sans
     weight: bold
 font_sizes:
@@ -143,7 +146,7 @@ font_sizes:
     l: 10
   polar_plot:
     s: 7
-    l: 10
+    l: 15
   sky_view:
     s: 7
     l: 10
@@ -153,41 +156,3 @@ sky_view:
   marker_size: 10
 planisphere:
   hatch: '.....'
-calendar:
-  ring_size: 0.1
-  ring_widths:
-    inner_pad: 0
-    hour_ring: 1.2
-    bleed_ring: 0.1
-    day_ring: 1
-    month_ring: 1
-    outer_pad: 0
-  line_widths:
-    inner_pad: 1
-    hour_ring: 0.0
-    bleed_ring: 1
-    day_ring: 0.0
-    month_ring: 1
-    outer_pad: 1
-  labels_pos:
-    day: 0.5
-    month: 0.5
-    hour: 0.45
-  font_widths:
-    days: 0.6
-    months: 0.8
-    hours: 0.8
-  cardinals_font_size: 10
-  line_width: 1.0
-  cut_angle: 180
-  cut_lines_w: 1.0
-  day_marker_size: 4
-  day_markers: o
-  ticks_lw:
-    hours: 0.9
-    half_hours: 0.8
-    quarter_hours: 0.7
-  ticks_len:
-    hours: 0.15
-    half_hours: 0.55
-    quarter_hours: 0.35

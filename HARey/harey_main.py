@@ -203,8 +203,15 @@ class HAReyMain(StarColorMap):
         self.dpi = self.style['dpi']
         
         self.fonts = {}
-        for font in self.style['fonts']:
-            self.fonts[font] = FontProperties(family = self.style['fonts'][font]['family'], weight = self.style['fonts'][font]['weight'])
+
+        for font_type in self.style['fonts']:
+
+            font = self.style['fonts'][font_type]
+            if font['file'] == 'None':
+                self.fonts[font_type] = FontProperties(family = font['family'], weight = font['weight'])
+            else:
+                self.fonts[font_type] = FontProperties(fname = font['file'], weight = font['weight'])
+                
 
 
     def is_constellation(self, id):

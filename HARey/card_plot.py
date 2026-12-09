@@ -14,7 +14,7 @@ from HARey.projections import project_region
 from HARey.plot_map import plot_map
 
 
-def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_size = None, font_size = None):
+def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_size = None, font_size = None, bleed = 0.0):
     """
     Plot the constellation card inside the card template.    
 	Font and star sizes are relative to the card area and FOV, so that the plot looks similar with different FOVs and templates.
@@ -61,7 +61,7 @@ def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_
     north_marker = self.markers['north_star']
 
     # Create the figure. Total dimensions also add the bleed, which is the area that will be cut off from the card
-    fig,ax = plt.subplots(figsize = (self.width + 2*self.bleed, self.height + 2*self.bleed), dpi=self.dpi)
+    fig,ax = plt.subplots(figsize = (self.width + 2*bleed, self.height + 2*bleed), dpi=self.dpi)
     fig.subplots_adjust(0,0,1,1)
 
     # compute the safe plot area half width and height
@@ -69,8 +69,8 @@ def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_
     safe_height = self.height/2 - self.pad
 
     # compute half width and height
-    card_half_h = self.height/2 +  self.bleed
-    card_half_w = self.width/2 + self.bleed
+    card_half_h = self.height/2 +  bleed
+    card_half_w = self.width/2 + bleed
 
     # Condition for not plotting outside. Lines must have at least one point inside the borders to plot to avoid crossing the whole plot area
     if self.box_style == 'circle, pad = 0.0':
@@ -97,7 +97,7 @@ def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_
 
     
     # If the bleed is not zero, set the box to a simple rectangular box with no rounded corners. Otherwise, use the box_style of the card template
-    box_style = 'square, pad=0.0' if self.bleed > 0.0 else self.box_style
+    box_style = 'square, pad=0.0' if bleed > 0.0 else self.box_style
 
     # Create the card profile and add it to the plot
     box = FancyBboxPatch(xy=(-card_half_w,-card_half_h), width=2*card_half_w, height=2*card_half_h, boxstyle=box_style,
@@ -126,7 +126,7 @@ def plot_card(self, *flags, id = 'Ori', BEST_AR = False, save_name = None, star_
     #Plot the North indicator as last thing
     if BEST_AR: 
         #The angle is between -90 and 90 and plotted near the edge of the card
-        space = 0.7*self.pad + self.bleed
+        space = 0.7*self.pad + bleed
 
         plot_width, plot_height = card_half_w-space, card_half_h-space
         

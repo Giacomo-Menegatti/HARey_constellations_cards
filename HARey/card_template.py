@@ -62,8 +62,7 @@ def set_card_template(self, format_file=None, format='tarot', style='round', car
     self.AR_card = self.width/self.height
     # Area of the card fully occupied by the constellation
     self.AR_plot = (self.width - 2*self.pad) / (self.height - 2*self.pad)
-
-    self.bleed = 0        
+     
     self.dpi = dpi
 
     # If the cardback is not specified, or the default one does not exist
@@ -82,7 +81,7 @@ def set_card_template(self, format_file=None, format='tarot', style='round', car
 
 
 # Function to color the cardback and write the name
-def plot_cardback(self, *flags, id='Ori', main_color=None, accent_color=None, save_name=None):
+def plot_cardback(self, *flags, id='Ori', main_color=None, accent_color=None, save_name=None, bleed = 0.1):
     """
     Plots the recolored card back image, and write the constellation name on it.
     
@@ -127,17 +126,17 @@ def plot_cardback(self, *flags, id='Ori', main_color=None, accent_color=None, sa
  
 
     #figure with correct aspect ratio
-    fig,ax = plt.subplots(figsize = (self.width + 2 * self.bleed, self.height + 2 * self.bleed), dpi=dpi)
+    fig,ax = plt.subplots(figsize = (self.width + 2 * bleed, self.height + 2 * bleed), dpi=dpi)
     fig.subplots_adjust(0,0,1,1)
 
-    if self.bleed > 0:
-        self.bleed_patch = Rectangle(xy=(0,0), width = self.width + 2 * self.bleed, height = self.height + 2 * self.bleed, facecolor = main_color, edgecolor='none', clip_on=False, zorder=1)
+    if bleed > 0:
+        self.bleed_patch = Rectangle(xy=(0,0), width = self.width + 2 * bleed, height = self.height + 2 * bleed, facecolor = main_color, edgecolor='none', clip_on=False, zorder=1)
         ax.add_patch(self.bleed_patch)
 
-    ax.imshow(image, extent=(self.bleed, self.bleed + self.width, self.bleed, self.bleed + self.height), zorder=2)
+    ax.imshow(image, extent=(bleed, bleed + self.width, bleed, bleed + self.height), zorder=2)
     
-    ax.set_xlim(0, self.width + 2*self.bleed)
-    ax.set_ylim(0, self.height + 2*self.bleed)
+    ax.set_xlim(0, self.width + 2*bleed)
+    ax.set_ylim(0, self.height + 2*bleed)
     ax.set_axis_off()
 
 

@@ -148,7 +148,7 @@ def load_names(names_file=None, language='IAU-EN'):
     # get the names file. The default is datafiles/names.csv inside the HARey package
     names_file = get_file(names_file, default='datafiles/names.csv')
 
-    names = pd.read_csv(names_file)
+    names = pd.read_csv(names_file, encoding='utf-8')
     # Fill the empty spaces with an empty string     
     names = names.fillna('')
     # Read the names and keep the newline char

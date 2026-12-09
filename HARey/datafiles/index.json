@@ -1788,6 +1788,16 @@
     "HIP 95947": [{"english": "Albireo"}],
     "HIP 97649": [{"english": "Altair"}],
     "HIP 102098": [{"english": "Deneb"}],
-    "HIP 113368": [{"english": "Fomalhaut"}]
+    "HIP 113368": [{"english": "Fomalhaut"}],
+    "HIP 54061" :	[{"english" : "Dubhe"}],
+    "HIP 53910":	[{"english" : "Merak"}],
+    "HIP 62956":	[{"english" : "Alioth"}],
+    "HIP 87833":	[{"english" : "Eltanin"}],
+    "HIP 105199":	[{"english" : "Alderamin"}],
+    "HIP 92855":	[{"english" : "Nunki"}],
+    "HIP 3179":	[{"english" : "Shedar"}],
+    "HIP 677":	[{"english" : "Alpheratz"}],
+    "HIP 15863":	[{"english" : "Mirfak"}],
+    "HIP 86032": [{"english" : "Rasalhague"}]
   }
 }

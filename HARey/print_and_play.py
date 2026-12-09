@@ -34,7 +34,6 @@ def print_card_set(self, *flags, id = 'Gem', save_folder=None, BEST_AR=True, ble
 
 
     # Create the two cardbacks
-    self.bleed = bleed
     self.plot_cardback(id = id, *flags, main_color = self.COLORS['cardback_1'], accent_color = self.COLORS['accent_1'],save_name=f'{dir}/{id}_back_1.png')
     self.plot_cardback(id = id, *flags, main_color =self.COLORS['cardback_2'], accent_color = self.COLORS['accent_2'], save_name=f'{dir}/{id}_back_2.png')
 
@@ -44,13 +43,11 @@ def print_card_set(self, *flags, id = 'Gem', save_folder=None, BEST_AR=True, ble
     flags = (*flags, 'con_lines')
     self.plot_card(id = id, *flags, BEST_AR=BEST_AR, save_name=f'{dir}/{id}_lines_4.png')
 
-    # reset the bleed after completing the cards
-    self.bleed = 0
     print(f"Created card set for {id}")
 
 
 # Function to arrange card images in a PDF ready to print    
-def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', group_by=4, CUTTING_HELPERS = True, bleed = 0.1):
+def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', group_by=4, CUTTING_HELPERS = True, bleed = 0.1, n_copies=1, ADD_BLEED = False):
     """
     Create a PDF with all the images in the folder, arranging them in a 2 sided print ready for cutting. The cards are grouped in groups of 1, 2 or 4.
     In the case of 2 or 4, fronts and backs are printed on opposite sides.
@@ -61,6 +58,7 @@ def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', g
         - group_by (int) : number of cards for eacard_h constellation, either 1,2 or 4.
         - CUTTING_HEPLERS (bool) : If True, adds cutting helpers to the pdf.
         - bleed (float) : size of the bleed around the card in incard_hes. The bleed is cut away from the card and is added only to ensure that cutting does not leave a white edge on the card.
+
     """ 
 
     # Get all the images in the folder
@@ -69,6 +67,7 @@ def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', g
     # Sort the cards alphabetically. The cards are saved as {id}_back_1.png, {id}_back_2.png, {id}_bare_3.png, {id}_lines_4.png when they are created with print_card_set.
     # In this way eacard_h group of 4 or 2 cards is made by subsequent cards when ordered 
     cards.sort() 
+    cards = cards*n_copies
 
     # Create the pdf file
     pdf = FPDF(orientation="P", unit="in", format="A4")
@@ -131,7 +130,11 @@ def print_and_play(self, folder = './', filename = 'constellations_cards.pdf', g
         
         # Print the cards with the bleeds touching
         pdf.page = page
-        pdf.image(f'{folder}/{card}', margin_w + x*card_wb, margin_h + y*card_hb, card_wb, card_hb)
+
+        if ADD_BLEED:
+            pdf.image(f'{folder}/{card}', margin_w + x*card_wb + bleed, margin_h + y*card_hb + bleed, card_w, card_h)
+        else:
+            pdf.image(f'{folder}/{card}', margin_w + x*card_wb, margin_h + y*card_hb, card_wb, card_hb)
 
     # Print the cutting helper lines, only on front pages
     if CUTTING_HELPERS:

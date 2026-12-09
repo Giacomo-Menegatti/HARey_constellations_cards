@@ -214,10 +214,10 @@ def polar_map(self, *flags, pole = 'N', FOV = 100, figsize = 8, save_name = None
 		mask = fifth_mask | first_mask
 
 		ax.scatter(*ra2xy(ring_radii['bleed_ring'], angle[~mask]), s=ASTROLABE['day_marker_size'],\
-			  marker = ASTROLABE['day_markers'], ec=COLORS['calendar'], fc='w', lw=ASTROLABE['marker_lw'])
+			  marker = ASTROLABE['day_markers'], ec=COLORS['calendar'], fc='w', lw=LWS['borders']*ASTROLABE['marker_lw'])
 
 		ax.scatter(*ra2xy(ring_radii['bleed_ring'], angle[mask]), s=ASTROLABE['day_marker_size'],\
-			  marker=ASTROLABE['day_markers'], ec=COLORS['calendar'], fc=COLORS['calendar'], lw=ASTROLABE['marker_lw'])
+			  marker=ASTROLABE['day_markers'], ec=COLORS['calendar'], fc=COLORS['calendar'], lw=LWS['borders']*ASTROLABE['marker_lw'])
 
 
 		for day, dom  in zip(doy[fifth_mask], dom[fifth_mask]):

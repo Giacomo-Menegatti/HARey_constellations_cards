@@ -92,7 +92,7 @@ def plot_sky_view(self, observer, *flags, FOV = 182, figsize = 8, save_name = No
     not_outside = lambda x,y: x**2 + y**2 < map_radius**2
 
     # Plot the map using the shared function
-    plot_map(self, ax, box, transform, marker_size, not_outside, labels, is_inverted=True)
+    plot_map(self, ax, box, transform, marker_size, not_outside, labels)
     
 
     #Plot the compass ring   
